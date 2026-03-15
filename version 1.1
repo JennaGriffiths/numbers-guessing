@@ -1,0 +1,100 @@
+import tkinter as tk
+import random
+
+# game variables
+random_num = random.randint(1, 50)
+attempts_left = 7
+tried_numbers = []
+
+
+def check_guess(event=None):
+    global attempts_left
+
+    try:
+        guess = int(enterguess.get())
+    except ValueError:
+        results_label.config(text="Please enter a valid number")
+        return
+
+    if guess < 1 or guess > 50:
+        results_label.config(text="Number must be between 1 and 50")
+        return
+
+    tried_numbers.append(guess)
+    tried_label.config(
+        text=f"Tried numbers:\n{', '.join(map(str, tried_numbers))}"
+    )
+
+    if guess == random_num:
+        results_label.config(text=f"{guess} is correct. YOU WIN!")
+        button.config(state="disabled")
+        return
+
+    if guess > random_num:
+        results_label.config(text=f"{guess} is too high")
+    else:
+        results_label.config(text=f"{guess} is too low")
+
+    attempts_left -= 1
+    attempts_label.config(text=f"Attempts left: {attempts_left}")
+
+    if attempts_left == 0:
+        results_label.config(text=f"You lost. The number was {random_num}")
+        button.config(state="disabled")
+        restart_button.pack(pady=10)
+
+    enterguess.delete(0, tk.END)
+
+
+def restart_game():
+    global random_num, attempts_left
+
+    random_num = random.randint(1, 50)
+    attempts_left = 7
+
+    results_label.config(text="")
+    attempts_label.config(text=f"Attempts left: {attempts_left}")
+    enterguess.delete(0, tk.END)
+
+    button.config(state="normal")
+    restart_button.pack_forget()
+
+    tried_numbers.clear()
+    tried_label.config(text="Tried Numbers:")
+
+
+# interface
+root = tk.Tk()
+root.title("My Guessing Game")
+root.geometry("500x400")
+root.configure(bg="black")
+
+title = tk.Label(root, text="Guess a number between 1 and 50",
+                 bg="black", fg="white", font=("Arial", 14))
+title.pack(pady=10)
+
+enterguess = tk.Entry(root, justify="center", width=10, font=("Arial", 12))
+enterguess.bind("<Return>", check_guess)
+enterguess.pack(pady=10)
+
+button = tk.Button(root, text="ENTER", command=check_guess,
+                   bg="white", fg="black")
+button.pack(pady=10)
+
+results_label = tk.Label(root, text="", bg="black", fg="white",
+                         font=("Arial", 12))
+results_label.pack(pady=10)
+
+attempts_label = tk.Label(root, text=f"Attempts left: {attempts_left}",
+                          bg="black", fg="white", font=("Arial", 12))
+attempts_label.pack(pady=10)
+
+tried_label = tk.Label(root, text="Tried Numbers:", bg="black", fg="white")
+tried_label.pack(pady=10)
+
+restart_button = tk.Button(root, text="Restart Game", command=restart_game,
+                           bg="white", fg="black")
+restart_button.pack(pady=10)
+restart_button.pack_forget()
+
+root.mainloop()
